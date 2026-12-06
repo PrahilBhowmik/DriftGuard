@@ -11,7 +11,7 @@ DriftGuard verifies whether the sink contains the order state due at its checkpo
 | Review | Inspected Compose, capture, SQL and CI for release readiness. Found a fixed database password in the original local preview. Replaced the default with a locally generated secret. Checked that repeat setup preserves it. Source and sink still share the demo database role. | [Provisioning](../setup_demo.py), [regression test](../tests/test_setup.py) and [Compose configuration](../compose.yaml) |
 | Document | Produced a diagrammatic walkthrough, setup and inspection instructions, and agent guidance for changes to reconciliation. | [Report](../output/pdf/driftguard-illustrated-report.pdf), [README](../README.md) and [AGENTS.md](../AGENTS.md) |
 | Ship | Packaged the tracked project as a local source release with the report, evidence pack, tests and setup instructions. The release runs with Docker Compose and Python 3. | Extract the ZIP and follow [Run the acceptance demo](../README.md#run-the-acceptance-demo). Public release pending. |
-| Automate | Configured GitHub Actions to test local setup, build a fresh Compose stack, run the integration assertions, show service logs on failure and stop the stack. | [Acceptance workflow](../.github/workflows/acceptance.yml). Hosted execution pending. |
+| Automate | Configured GitHub Actions to test local setup, build a fresh Compose stack, run the integration assertions, show service logs on failure and stop the stack. | [Acceptance workflow](../.github/workflows/acceptance.yml) and [passing hosted run for e680263](https://github.com/PrahilBhowmik/DriftGuard/actions/runs/47681452530). |
 
 ## Model and reasoning effort
 
