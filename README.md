@@ -4,6 +4,8 @@ An orders-only implementation of lag-aware CDC reconciliation. Postgres 16 publi
 
 ## Run the acceptance demo
 
+For the contest walkthrough, see the [illustrated pipeline report](output/pdf/driftguard-illustrated-report.pdf) and [Codex evidence pack](docs/codex-evidence.md).
+
 Start Docker with Linux containers, then run these commands from this directory. Python 3 runs the demo using its standard library. Docker builds the Java 21 worker and installs its Maven dependencies.
 
 ```sh

@@ -1,0 +1,20 @@
+name: DriftGuard acceptance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  orders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start local pipeline
+        run: docker compose up --build -d
+      - name: Verify lag, loss, repair and deletion
+        run: python3 demo.py
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop runner services
+        if: always()
+        run: docker compose down
