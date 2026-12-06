@@ -9,9 +9,14 @@ For the contest walkthrough, see the [illustrated pipeline report](output/pdf/dr
 Start Docker with Linux containers, then run these commands from this directory. Python 3 runs the demo using its standard library. Docker builds the Java 21 worker and installs its Maven dependencies.
 
 ```sh
+python setup_demo.py
 docker compose up --build -d
 python demo.py
 ```
+
+For a release ZIP, extract it first and open a terminal in the directory containing `compose.yaml`. The first build needs internet access for the container images and Maven dependencies. Setup creates an ignored local password file and preserves it on reruns. Keep it with its database volume. Existing installations from the original preview should supply their existing database password through `DRIFTGUARD_DB_PASSWORD` before using the updated Compose file.
+
+Run the configuration tests with `python -m unittest discover -s tests -v`. The integration test is `python demo.py`; a successful run prints results for lag, loss, heal and delete and exits with status zero.
 
 The script waits for logical capture, sets order 42 to pending, pauses sink delivery, and changes the source to paid. It checks for a naive false alarm, drops the pending delivery, verifies drift after another order passes, repairs the affected key twice to test idempotence, then verifies a delete. Run it against the dedicated demo stack with no concurrent workload generator. It writes orders 42 and 43. Reruns reuse the volumes and revision sequence.
 

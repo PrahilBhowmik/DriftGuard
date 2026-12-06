@@ -8,6 +8,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Test and initialize local configuration
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 setup_demo.py
       - name: Build and start local pipeline
         run: docker compose up --build -d
       - name: Verify lag, loss, repair and deletion

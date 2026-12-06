@@ -1,26 +1,27 @@
 # Codex evidence pack
 
-DriftGuard tests whether an order shown as pending is correct for the sink's checkpoint. The entrant supplied the project concept, fault scenarios and deadline. Codex helped refine the comparison boundary, implement the pipeline and run the acceptance scenario.
+DriftGuard verifies whether the sink contains the order state due at its checkpoint. An order showing “pending” can be correct while capture lags and wrong once the sink processes the payment revision. The entrant supplied the problem, fault scenarios and December 21 demo target.
 
-## Lifecycle record
-
-The organizer names Understand and Automate on the public rules page. The six intervening labels below are working labels pending the workshop rubric. [Challenge rules](https://www.geeksforgeeks.org/build-with-codex-access-code#challenge)
-
-| Stage | Codex work and evidence | Status |
+| Stage | Decision or activity | Inspect or reproduce |
 |---|---|---|
-| Understand | Traced one order through healthy lag and a lost update. Both show pending. The checkpoint changes the verdict. [Illustrated report](../output/pdf/driftguard-illustrated-report.pdf) | Documented |
-| Design | Consulted Postgres and Debezium documentation. Chose independent source history and a Postgres sink so the as-of comparison could be tested before adding Parquet. [Schema](../db/init.sql) | Implemented for orders |
-| Plan | Sequenced the December 21 demo around lag, loss and verified repair. Deferred cached range hashes until an exact baseline exists. [Scope](../README.md#first-slice-boundaries) | First milestone implemented |
-| Build | Used repository edits and a containerized Java build to connect embedded Debezium to real Postgres WAL. [Capture worker](../capture/src/main/java/Capture.java) | Commit 1c22cc2 |
-| Test | Ran the same acceptance script twice, including after worker recreation with retained offsets. Both runs verified lag, loss, repair, repeat repair and delete. [Executable assertions](../demo.py) | Passed locally |
-| Debug | Worker startup reported a missing SLF4J binder. Changed the binding to 1.7.36, rebuilt and observed streaming logs and a passing rerun. [Dependencies](../capture/pom.xml) | Verified locally |
-| Deliver | README provides the two-command setup. Package tracked files with git archive. [Run instructions](../README.md#run-the-acceptance-demo) | Local packaging; public release pending |
-| Automate | A GitHub Actions job builds a fresh stack and executes the same assertions on pushes and pull requests. [Workflow](../.github/workflows/acceptance.yml) | Configured; hosted run pending |
+| Understand | Followed one payment through normal delivery, lag and a dropped update. Defined a false alarm as a key flagged despite matching its checkpoint. | [Illustrated report, pages 1–2](../output/pdf/driftguard-illustrated-report.pdf) |
+| Plan | Scoped the first release to one order mutation per transaction. Selected Postgres for the sink and an exact comparison so the core claim can be tested before optimizing range checksums. | [Scope and limitations](../README.md#first-slice-boundaries) |
+| Build | Used Codex repository edits, Maven and Docker to connect embedded Debezium to Postgres WAL. Added independent history, a durable inbox, a monotonic checkpoint and versioned deletes. | [Capture worker](../capture/src/main/java/Capture.java) and [SQL](../db/init.sql), commit `1c22cc2` |
+| Test | Ran the live acceptance scenario twice, including after worker recreation with retained offsets. A paused sink passed aligned comparison, a dropped payment failed it, repair restored agreement, repeat repair made no change and deletion left a tombstone. | [Executable assertions](../demo.py); run `python demo.py` |
+| Review | Inspected Compose, capture, SQL and CI for release readiness. Found a fixed database password in the original local preview. Replaced the default with a locally generated secret. Checked that repeat setup preserves it. Source and sink still share the demo database role. | [Provisioning](../setup_demo.py), [regression test](../tests/test_setup.py) and [Compose configuration](../compose.yaml) |
+| Document | Produced a diagrammatic walkthrough, setup and inspection instructions, and agent guidance for changes to reconciliation. | [Report](../output/pdf/driftguard-illustrated-report.pdf), [README](../README.md) and [AGENTS.md](../AGENTS.md) |
+| Ship | Packaged the tracked project as a local source release with the report, evidence pack, tests and setup instructions. The release runs with Docker Compose and Python 3. | Extract the ZIP and follow [Run the acceptance demo](../README.md#run-the-acceptance-demo). Public release pending. |
+| Automate | Configured GitHub Actions to test local setup, build a fresh Compose stack, run the integration assertions, show service logs on failure and stop the stack. | [Acceptance workflow](../.github/workflows/acceptance.yml). Hosted execution pending. |
 
 ## Model and reasoning effort
 
-The build used Codex. The exact UI model selection and reasoning-effort setting for the earlier design, implementation and debugging sessions are unverified. No retrospective settings are claimed. For each subsequent session record the displayed model, effort, reason for choosing it, work product and run or commit reference. A screenshot or export showing the selection can substantiate the entry.
+Codex was the coding agent. The session identifies the agent as GPT-6-based. The exact selectable model variant and reasoning-effort setting for each earlier session were not recorded. No model switching or effort comparisons are claimed.
 
-## Submission status
+| Work | Capability used | Why it fit |
+|---|---|---|
+| Design the comparison boundary | Documentation lookup and technical reasoning | PostgreSQL history and checkpoint semantics determine whether an alert is valid. |
+| Implement and debug capture | Workspace editing, container builds, logs and end-to-end execution | An actual logical replication stream exposes offset, dependency and restart issues that a mock cannot exercise. |
+| Explain the mechanism | PDF generation and rendered-page inspection | The same order can be followed through two different checkpoints. |
+| Prepare a release | Git inspection, review, packaging and executable checks | The repository and the downloadable artifact can be checked independently. |
 
-December 21, 2026 is the project target. The official deadline is one month from the entrant's workshop date. Confirm that date and the workshop's eight stage names before submitting. Remaining evidence includes a public repository URL, a published runnable release, the first hosted CI run and model-setting records.
+For future milestones, record the model and effort displayed at the time alongside the task, reason for that choice, commit and observed result.

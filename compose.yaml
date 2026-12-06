@@ -5,7 +5,7 @@ services:
     command: ["postgres", "-c", "wal_level=logical"]
     environment:
       POSTGRES_DB: driftguard
-      POSTGRES_PASSWORD: local-demo
+      POSTGRES_PASSWORD: ${DRIFTGUARD_DB_PASSWORD:?Run setup_demo.py first}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-driftguard.sql:ro
@@ -20,7 +20,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DB_PASSWORD: local-demo
+      DB_PASSWORD: ${DRIFTGUARD_DB_PASSWORD:?Run setup_demo.py first}
     volumes:
       - offsets:/offsets
 volumes:
