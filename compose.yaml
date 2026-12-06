@@ -1,0 +1,28 @@
+name: driftguard
+services:
+  db:
+    image: postgres:16-bookworm
+    command: ["postgres", "-c", "wal_level=logical"]
+    environment:
+      POSTGRES_DB: driftguard
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-driftguard.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1 -d driftguard"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  capture:
+    build: ./capture
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_PASSWORD: local-demo
+    volumes:
+      - offsets:/offsets
+volumes:
+  pgdata:
+  offsets:

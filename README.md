@@ -1,0 +1,26 @@
+# DriftGuard
+
+An orders-only implementation of lag-aware CDC reconciliation. Postgres 16 publishes order mutations and transaction markers to an embedded Debezium worker. A separate sink schema, durable inbox, and independently recorded order history let a read-only SQL comparison reconstruct the state due at the sink checkpoint.
+
+## Run the acceptance demo
+
+Start Docker with Linux containers, then run these commands from this directory. Python 3 runs the demo using its standard library. Docker builds the Java 21 worker and installs its Maven dependencies.
+
+```sh
+docker compose up --build -d
+python demo.py
+```
+
+The script waits for logical capture, sets order 42 to pending, pauses sink delivery, and changes the source to paid. It checks for a naive false alarm, drops the pending delivery, verifies drift after another order passes, repairs the affected key twice to test idempotence, then verifies a delete. Run it against the dedicated demo stack with no concurrent workload generator. It writes orders 42 and 43. Reruns reuse the volumes and revision sequence.
+
+```sh
+docker compose exec db psql -U postgres -d driftguard
+```
+
+Inspect `dg.naive_diff`, `dg.aligned_diff`, `dg.progress` and `dg.inbox`. For a comparison and checkpoint spanning multiple queries, use one read-only repeatable-read transaction. `docker compose stop` stops the services and preserves the database and offsets.
+
+## First-slice boundaries
+
+The source starts empty, capture must be streaming before the first write, and each source transaction changes one order. A trigger enforces that limit and records a revision, history and marker atomically. Source marker revisions serialize changes. Debezium captures actual order records from the WAL, stages them durably by transaction ID, and joins them with their markers. The stored marker LSN is for inspection. The sink advances only one consecutive revision per transaction. The demo pauses delivery while capture continues.
+
+The exact comparator is implemented as read-only views. The repair function serializes with the sink writer and rechecks the key at the locked checkpoint. This local-only stack exposes no database port on the host and uses demo credentials. Multi-row source transactions, separate database roles, the dashboard, checksum ranges and the remaining chaos controls are future milestones.
