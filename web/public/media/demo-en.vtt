@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.181 --> 00:00:03.027
+A dashboard says an order is still pending.
+
+00:00:03.027 --> 00:00:07.650
+Is the payment missing, or is the dashboard just a few seconds behind?
+
+00:00:07.650 --> 00:00:09.784
+Let's follow one order through DriftGuard.
+
+00:00:11.137 --> 00:00:14.367
+This walkthrough replays a real Postgres and Debezium run.
+
+00:00:14.367 --> 00:00:16.520
+On the left is the source.
+
+00:00:16.520 --> 00:00:18.673
+On the right is the sink.
+
+00:00:18.673 --> 00:00:21.185
+Order forty-two starts as pending in both.
+
+00:00:22.411 --> 00:00:25.633
+Now the payment arrives while delivery is paused.
+
+00:00:25.633 --> 00:00:27.245
+The source says paid.
+
+00:00:27.245 --> 00:00:29.259
+The sink still says pending.
+
+00:00:29.259 --> 00:00:31.675
+A naive comparison flags one difference.
+
+00:00:31.675 --> 00:00:35.703
+At the sink's checkpoint, pending is exactly what we expect.
+
+00:00:36.927 --> 00:00:40.636
+Watch what changes when the payment update is dropped.
+
+00:00:40.636 --> 00:00:43.932
+Order forty-three gets through, and the checkpoint advances.
+
+00:00:43.932 --> 00:00:45.580
+Forty-two still says pending.
+
+00:00:45.580 --> 00:00:48.876
+This time the sink owes us the payment.
+
+00:00:48.876 --> 00:00:50.524
+DriftGuard flags one mismatch.
+
+00:00:51.711 --> 00:00:53.352
+Select Heal order forty-two.
+
+00:00:53.352 --> 00:00:57.867
+The recorded repair rechecks that key, then restores its paid status.
+
+00:00:57.867 --> 00:01:00.329
+The other orders stay in place.
+
+00:01:01.537 --> 00:01:04.007
+Step once more for verification.
+
+00:01:04.007 --> 00:01:06.971
+The exact comparison finds zero mismatches.
+
+00:01:06.971 --> 00:01:09.441
+Repeating the repair changes nothing.
+
+00:01:10.619 --> 00:01:12.741
+Finally, the source deletes the order.
+
+00:01:12.741 --> 00:01:19.107
+It disappears from both tables, and the sink retains a deletion marker to guard against an older update.
+
+00:01:20.334 --> 00:01:22.677
+To try it yourself, choose Run locally.
+
+00:01:22.677 --> 00:01:28.368
+Download the release and use these three commands to start the pipeline and run the same checks.

@@ -30,7 +30,7 @@
           <p class="category">Change data capture</p>
           <h1 id="product-heading">Catch drift.<br>Verify the fix.</h1>
           <p class="lead">DriftGuard compares PostgreSQL rows at the sink’s checkpoint, so you can distinguish replication lag from a lost update and repair the affected row.</p>
-          <div class="hero-actions"><a class="action-main" href="#demo">Explore the demo</a><a class="action-secondary" href="#local">Set up locally</a></div>
+          <div class="hero-actions"><a class="action-main" href="#demo">Explore the demo</a><a class="action-secondary" href="#video">Watch the video</a><a class="setup-link" href="#local">Set up locally</a></div>
         </div>
         <figure class="signal-figure">
           <canvas id="signal" width="640" height="380" role="img" aria-label="Illustration of source and sink signals diverging at a missed update and converging after repair."></canvas>
@@ -40,6 +40,20 @@
       <div class="stack-band"><div class="shell stack-inner"><span>Built with</span><b>PostgreSQL</b><b>Debezium Embedded</b><b>Docker Compose</b></div></div>
     </section>
     <main class="shell">
+      <section id="video" hidden aria-labelledby="film-heading">
+        <div class="intro"><div>
+          <p class="kicker">Product demonstration</p>
+          <h1 id="film-heading">One payment, from lag to repair</h1>
+          <p>An original screen recording of DriftGuard’s orders walkthrough, with synthesized narration and English captions.</p>
+        </div></div>
+        <video id="film" controls playsinline preload="none" poster="media/demo-poster.jpg" width="1440" height="810" aria-labelledby="film-heading">
+          <source src="media/driftguard-demo.mp4" type="video/mp4">
+          <source src="media/driftguard-demo.webm" type="video/webm">
+          <track kind="captions" src="media/demo-en.vtt" srclang="en" label="English">
+          <a href="media/driftguard-demo.mp4">Download the demonstration</a>
+        </video>
+        <p class="film-links"><a href="#demo">Try the interactive walkthrough</a><a href="media/driftguard-demo.mp4" download>Download video</a></p>
+      </section>
       <section id="demo">
         <div class="intro">
           <div>

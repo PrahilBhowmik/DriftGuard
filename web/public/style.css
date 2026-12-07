@@ -614,3 +614,6 @@ nav a:hover, .repo:hover {color: #383ac1}
  .stack-inner {gap:6px 14px;padding-block:12px;font-size:13px}
  .intro {padding-block:24px 15px}
 }
+.hero-actions .setup-link {color:#dae3f7;text-underline-offset:4px;text-decoration:underline;padding-inline:8px}
+#film {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101828;border-radius:10px}
+.film-links {display:flex;flex-wrap:wrap;gap:12px 26px;margin:18px 0 40px}

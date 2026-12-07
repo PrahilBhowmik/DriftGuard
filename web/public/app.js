@@ -52,7 +52,7 @@ let frames = [],
 
 function page() {
   const route = location.hash.slice(1);
-  if (["local", "about", "demo", "overview"].includes(route)) return route;
+  if (["local", "about", "demo", "overview", "video"].includes(route)) return route;
   return live ? "demo" : "overview";
 }
 
@@ -66,7 +66,8 @@ function navigate() {
   pause();
   const route = page();
   el("overview").hidden = route !== "overview";
-  for (const id of ["demo", "local", "about"]) {
+  if (route !== "video") el("film").pause();
+  for (const id of ["demo", "local", "about", "video"]) {
     el(id).hidden = route !== id && !(route === "overview" && id === "demo");
   }
   for (const a of document.querySelectorAll("nav a")) {

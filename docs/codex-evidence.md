@@ -15,6 +15,8 @@ DriftGuard verifies whether the sink contains the order state due at its checkpo
 
 ## Model and reasoning effort
 
+The product demonstration is an original Chrome screen recording of the orders walkthrough, narrated with a locally synthesized voice. Its English captions follow the narration. The browser suite checks playback, seeking, caption availability and pausing when the viewer leaves the video page. [Watch the demonstration](https://prahilbhowmik.github.io/DriftGuard/#video)
+
 The product-page redesign adds an overview and an original source/sink illustration. Route coverage checks the demo and setup entry points, the mobile layout and existing deep links alongside the playback and pipeline checks.
 
 The interactive milestone adds a public trace viewer and a local following mode. The CI workflow records a fresh database trace, checks dropped inserts, missed deletes, reinsertions and superseded repairs, restarts capture and runs Chromium tests before deploying the public viewer. [Browser tests](../web/tests/demo.spec.js) · [Pipeline edge cases](../test_pipeline_edges.py)

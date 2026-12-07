@@ -2,6 +2,25 @@ const { test, expect } = require("@playwright/test");
 const trace = require("../public/trace.json");
 const read = (page, id) => page.locator("#" + id);
 
+test("narrated product film plays, seeks, loads captions and pauses on exit", async ({page}) => {
+  await page.goto("./");
+  await page.getByRole("link", {name:"Watch the video"}).click();
+  const film = read(page,"film");
+  await expect(film).toBeVisible();
+  await film.evaluate(async video => {
+    video.muted = true;
+    video.textTracks[0].mode = "showing";
+    await video.play();
+  });
+  await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0);
+  await expect.poll(() => film.evaluate(video => video.textTracks[0].cues?.length || 0)).toBeGreaterThan(10);
+  expect(await film.evaluate(video => video.duration)).toBeGreaterThan(70);
+  await film.evaluate(video => { video.currentTime = video.duration / 2; });
+  await page.getByRole("link",{name:"Try the interactive walkthrough"}).click();
+  await expect(film).toBeHidden();
+  expect(await film.evaluate(video => video.paused)).toBe(true);
+});
+
 test("product overview links to the existing demo and setup routes", async ({page}) => {
   await page.goto("./");
   await expect(page.getByRole("heading", {name: "Catch drift. Verify the fix."})).toBeVisible();

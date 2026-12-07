@@ -1,5 +1,7 @@
 # DriftGuard
 
+[Watch the narrated product demonstration](https://prahilbhowmik.github.io/DriftGuard/#video) or [try the interactive walkthrough](https://prahilbhowmik.github.io/DriftGuard/#demo).
+
 An orders-only implementation of lag-aware CDC reconciliation. Postgres 16 publishes order mutations and transaction markers to an embedded Debezium worker. A separate sink schema, durable inbox, and independently recorded order history let a read-only SQL comparison reconstruct the state due at the sink checkpoint.
 
 ## Run the acceptance demo
