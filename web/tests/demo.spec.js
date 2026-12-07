@@ -2,6 +2,25 @@ const { test, expect } = require("@playwright/test");
 const trace = require("../public/trace.json");
 const read = (page, id) => page.locator("#" + id);
 
+test("product overview links to the existing demo and setup routes", async ({page}) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", {name: "Catch drift. Verify the fix."})).toBeVisible();
+  await page.getByRole("link", {name: "Explore the demo"}).click();
+  await expect(page).toHaveURL(/#demo$/);
+  await expect(read(page,"overview")).toBeHidden();
+  await expect(read(page,"viewer")).toBeVisible();
+  await page.getByRole("link", {name:"Overview",exact:true}).click();
+  await page.setViewportSize({width:360,height:740});
+  await expect(read(page,"overview")).toBeVisible();
+  await page.screenshot({path:test.info().outputPath("overview-mobile.png")});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole("link", {name:"Set up locally"}).click();
+  await expect(page.getByRole("link",{name:"Download ZIP"})).toBeVisible();
+  await page.goto("./#demo");
+  await expect(read(page,"overview")).toBeHidden();
+  await expect(read(page,"viewer")).toBeVisible();
+});
+
 test("payment, lag, loss, gated repair, verification and delete match the recorded tables", async ({
   page,
 }) => {

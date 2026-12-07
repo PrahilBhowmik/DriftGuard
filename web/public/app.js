@@ -51,9 +51,9 @@ let frames = [],
   lastFrame = "";
 
 function page() {
-  return ["local", "about"].includes(location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "demo";
+  const route = location.hash.slice(1);
+  if (["local", "about", "demo", "overview"].includes(route)) return route;
+  return live ? "demo" : "overview";
 }
 
 function pause() {
@@ -64,11 +64,16 @@ function pause() {
 
 function navigate() {
   pause();
-  for (const id of ["demo", "local", "about"]) el(id).hidden = page() !== id;
+  const route = page();
+  el("overview").hidden = route !== "overview";
+  for (const id of ["demo", "local", "about"]) {
+    el(id).hidden = route !== id && !(route === "overview" && id === "demo");
+  }
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#" + page()) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
+  window.scrollTo(0, 0);
 }
 
 function drawTable(id, rows) {

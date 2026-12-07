@@ -546,3 +546,71 @@ footer span {
     animation: none;
   }
 }
+
+/* Product shell and signal artwork */
+:root {
+  --ink: #10182a;
+  --muted: #536075;
+  --violet: #484ad2;
+  --line: #d9dfeb;
+  --paper: #f6f8fb;
+}
+.shell {max-width: 1312px; padding-inline: clamp(20px, 5vw, 70px)}
+header {background: #fff; color: var(--ink); border-bottom: 1px solid #dce1ec}
+.bar {min-height: 72px; gap: clamp(20px, 4vw, 60px)}
+.brand {font-size: 23px; letter-spacing: -.055em}
+nav a {color: #435064; font-size: 15px; font-weight: 600}
+nav a[aria-current] {color: #252989; border-color: #585bdb}
+nav a:hover, .repo:hover {color: #383ac1}
+.repo {color: #263247; font-weight: 600}
+.hero {background: radial-gradient(ellipse at 83% 54%, #172449 0, #0e172b 41%, #0c1220 78%); color: #f8faff; overflow: hidden}
+.hero-grid {display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 24px; padding-block: clamp(44px, 5.5vw, 84px)}
+.hero-copy {position: relative; z-index: 1}
+.category {margin: 0 0 18px; color: #94dafc; font: 600 13px/1.4 Consolas,monospace; text-transform: uppercase; letter-spacing: .13em}
+.hero h1 {font-size: clamp(54px, 6.6vw, 96px); font-weight: 650; line-height: .98; letter-spacing: -.064em}
+.lead {font-size: clamp(16px, 1.4vw, 20px); line-height: 1.6; max-width: 48ch; color: #c2ccdf; margin: 23px 0 27px}
+.hero-actions {display: flex; flex-wrap: wrap; gap: 12px}
+.hero-actions a {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:650;font-size:15px}
+.action-main {color: #141729; background: #edf1ff}
+.action-main:hover {background: #d1eaff}
+.action-secondary {color: #eff2ff; background: #ffffff08; border: 1px solid #66718c}
+.action-secondary:hover {background: #ffffff14}
+.signal-figure {position:relative; margin: 0; min-width:0}
+#signal {display:block;width:100%;height:auto;aspect-ratio:640/380;mask-image:linear-gradient(90deg,transparent,black 9%,black 92%,transparent)}
+.signal-figure figcaption {display:flex;gap:20px;align-items:center;color:#c8cee0;font:13px/1.5 Consolas,monospace;border-top:1px solid #ffffff24;padding:12px 2px 0}
+.signal-figure figcaption span:last-child {margin-left:auto;color:#a5b2cb}
+.legend-source::before,.legend-sink::before {content:"";display:inline-block;width:16px;height:3px;margin:0 7px 3px 0;background:#61d9ff}
+.legend-sink::before {background:#bf92ff}
+.stack-band {border-top:1px solid #ffffff20;background:#090f1b55}
+.stack-inner {display:flex;align-items:center;flex-wrap:wrap;gap:14px 30px;padding-block:17px;color:#d6dfef;font-size:14px}
+.stack-inner span {color:#acb6ca}
+.stack-inner b {font-weight:550}
+.intro {padding-block: 42px 24px}
+.intro h1 {font-weight:650;font-size:clamp(34px,4vw,53px);letter-spacing:-.055em}
+.intro .kicker {color:#5457aa}
+.board,.tablecard,.inspector,.timeline,.guide {border-radius:9px}
+.board {box-shadow:0 6px 24px #1a2c4b08}
+.boardhead {background:#172238;color:white}
+.boardhead span {color:#c6d0e2}
+.pipeline {background-color:#f0f3f9;background-image:radial-gradient(#bec9dc 1px,transparent 1px)}
+.lane strong {background:#f0f3f9}
+.guide {padding:clamp(20px,4vw,44px);line-height:1.7}
+.guide p {max-width:72ch}
+@media(max-width:800px){
+ .hero-grid {grid-template-columns:1fr 0.85fr; gap:12px}
+ .hero h1 {font-size:clamp(46px,7vw,60px)}
+ .signal-figure figcaption {gap:10px;flex-wrap:wrap}
+}
+@media(max-width:720px){
+ .shell {padding-inline:18px}
+ .bar {gap:8px;min-height:0}
+ nav {justify-content:space-between;gap:8px}
+ .hero-grid {grid-template-columns:1fr;padding-block:32px 22px;gap:10px}
+ .hero h1 {font-size:clamp(50px,10.5vw,69px)}
+ .category {margin-bottom:13px}
+ .lead {margin-block:14px 19px}
+ .signal-figure {width:min(100%,460px);justify-self:center}
+ #signal {height:clamp(135px,31vw,184px)}
+ .stack-inner {gap:6px 14px;padding-block:12px;font-size:13px}
+ .intro {padding-block:24px 15px}
+}

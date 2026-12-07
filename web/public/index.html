@@ -3,25 +3,42 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#141828" />
-    <title>DriftGuard · Pipeline demo</title>
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0c1220" />
+    <meta name="description" content="Verify PostgreSQL change data capture at the sink checkpoint. Explore a recorded pipeline, detect a dropped update, and follow its repair." />
+    <title>DriftGuard | CDC reconciliation for PostgreSQL</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
+    <script src="signal.js" defer></script>
   </head>
   <body>
     <header>
       <div class="shell bar">
-        <a class="brand" href="#demo"><i aria-hidden="true">≋</i>DriftGuard</a>
+        <a class="brand" href="#overview"><img src="mark.svg" alt="" width="34" height="34">DriftGuard</a>
         <nav aria-label="Main">
-          <a href="#demo">Pipeline demo</a><a href="#local">Run locally</a
+          <a href="#overview">Overview</a><a href="#demo">Pipeline demo</a><a href="#local">Run locally</a
           ><a href="#about">About</a>
         </nav>
         <a class="repo" href="https://github.com/PrahilBhowmik/DriftGuard"
-          >GitHub</a
+          >GitHub <span aria-hidden="true">↗</span></a
         >
       </div>
     </header>
+    <section class="hero" id="overview" aria-labelledby="product-heading">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="category">Change data capture</p>
+          <h1 id="product-heading">Catch drift.<br>Verify the fix.</h1>
+          <p class="lead">DriftGuard compares PostgreSQL rows at the sink’s checkpoint, so you can distinguish replication lag from a lost update and repair the affected row.</p>
+          <div class="hero-actions"><a class="action-main" href="#demo">Explore the demo</a><a class="action-secondary" href="#local">Set up locally</a></div>
+        </div>
+        <figure class="signal-figure">
+          <canvas id="signal" width="640" height="380" role="img" aria-label="Illustration of source and sink signals diverging at a missed update and converging after repair."></canvas>
+          <figcaption><span class="legend-source">Source</span><span class="legend-sink">Sink</span><span>Signal illustration</span></figcaption>
+        </figure>
+      </div>
+      <div class="stack-band"><div class="shell stack-inner"><span>Built with</span><b>PostgreSQL</b><b>Debezium Embedded</b><b>Docker Compose</b></div></div>
+    </section>
     <main class="shell">
       <section id="demo">
         <div class="intro">
