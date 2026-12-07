@@ -4,6 +4,10 @@ An orders-only implementation of lag-aware CDC reconciliation. Postgres 16 publi
 
 ## Run the acceptance demo
 
+[Open the interactive pipeline walkthrough](https://prahilbhowmik.github.io/DriftGuard/). The public viewer replays six snapshots captured from a real test run. Use Play or Step to compare the order tables, then choose Heal when drift is detected. Run locally in the navigation includes download and live-viewer instructions.
+
+To follow a running local pipeline, serve only the viewer directory with `python -m http.server 8000 --bind 127.0.0.1 --directory web/public`, open `http://127.0.0.1:8000/?live=1`, and run `python demo.py --record web/public/live.json --delay 4` in a second terminal after starting Compose. Trace capture seeds synthetic orders 41, 42 and 43 and snapshots both tables in a single SQL statement per phase.
+
 For the contest walkthrough, see the [illustrated pipeline report](output/pdf/driftguard-illustrated-report.pdf) and [Codex evidence pack](docs/codex-evidence.md).
 
 Start Docker with Linux containers, then run these commands from this directory. Python 3 runs the demo using its standard library. Docker builds the Java 21 worker and installs its Maven dependencies.

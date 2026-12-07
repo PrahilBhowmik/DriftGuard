@@ -1,3 +1,7 @@
 .env
 __pycache__/
 output/*.zip
+web/node_modules/
+web/test-results/
+web/public/live.json
+web/public/*.tmp

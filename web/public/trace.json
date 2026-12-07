@@ -1,0 +1,207 @@
+{
+  "started": "2026-12-06T18:12:46.611474+00:00",
+  "frames": [
+    {
+      "phase": "ready",
+      "head": 3,
+      "checkpoint": 3,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "pending"
+        },
+        {
+          "id": 43,
+          "status": "pending"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "pending"
+        },
+        {
+          "id": 43,
+          "status": "pending"
+        }
+      ],
+      "naive": 0,
+      "aligned": 0
+    },
+    {
+      "phase": "lag",
+      "head": 4,
+      "checkpoint": 3,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "pending"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "pending"
+        },
+        {
+          "id": 43,
+          "status": "pending"
+        }
+      ],
+      "naive": 1,
+      "aligned": 0
+    },
+    {
+      "phase": "drift",
+      "head": 5,
+      "checkpoint": 5,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "pending"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "naive": 1,
+      "aligned": 1
+    },
+    {
+      "phase": "repair",
+      "head": 5,
+      "checkpoint": 5,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "naive": 0,
+      "aligned": 0
+    },
+    {
+      "phase": "verified",
+      "head": 5,
+      "checkpoint": 5,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 42,
+          "status": "paid"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "naive": 0,
+      "aligned": 0
+    },
+    {
+      "phase": "deleted",
+      "head": 6,
+      "checkpoint": 6,
+      "source": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "sink": [
+        {
+          "id": 41,
+          "status": "shipped"
+        },
+        {
+          "id": 43,
+          "status": "paid"
+        }
+      ],
+      "naive": 0,
+      "aligned": 0
+    }
+  ]
+}

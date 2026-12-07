@@ -15,6 +15,8 @@ DriftGuard verifies whether the sink contains the order state due at its checkpo
 
 ## Model and reasoning effort
 
+The interactive milestone adds a public trace viewer and a local following mode. The CI workflow records a fresh database trace, checks dropped inserts, missed deletes, reinsertions and superseded repairs, restarts capture and runs Chromium tests before deploying the public viewer. [Browser tests](../web/tests/demo.spec.js) · [Pipeline edge cases](../test_pipeline_edges.py)
+
 Codex was the coding agent. The session identifies the agent as GPT-6-based. The exact selectable model variant and reasoning-effort setting for each earlier session were not recorded. No model switching or effort comparisons are claimed.
 
 | Work | Capability used | Why it fit |

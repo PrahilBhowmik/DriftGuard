@@ -15,10 +15,42 @@ jobs:
       - name: Build and start local pipeline
         run: docker compose up --build -d
       - name: Verify lag, loss, repair and deletion
-        run: python3 demo.py
+        run: |
+          python3 demo.py --record web/public/trace.json
+          python3 -m unittest discover -s tests -v
+          python3 test_pipeline_edges.py
+          docker compose restart capture
+          python3 demo.py
+      - name: Run Chromium controls and layout checks
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Package judge-facing walkthrough
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/public
       - name: Show service logs on failure
         if: failure()
         run: docker compose logs --tail 100
       - name: Stop runner services
         if: always()
         run: docker compose down
+  publish:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: orders
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
