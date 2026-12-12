@@ -21,6 +21,11 @@ jobs:
           python3 test_pipeline_edges.py
           docker compose restart capture
           python3 demo.py
+      - name: Install the table adapter twice and exercise customer tables
+        run: |
+          docker compose exec -T db psql -X -U postgres -d driftguard -c 'CREATE ROLE adapter_owner LOGIN' -c 'CREATE DATABASE adapter_test OWNER adapter_owner'
+          for pass in 1 2; do docker compose exec -T db psql -X -U adapter_owner -d adapter_test < install/driftguard.sql; done
+          docker compose exec -T db psql -X -U adapter_owner -d adapter_test < tests/own_tables.sql
       - name: Run Chromium controls and layout checks
         working-directory: web
         run: |

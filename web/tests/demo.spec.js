@@ -2,6 +2,18 @@ const { test, expect } = require("@playwright/test");
 const trace = require("../public/trace.json");
 const read = (page, id) => page.locator("#" + id);
 
+test("own-table onboarding exposes the installer and checkpoint guide", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Use your own tables" }).click();
+  await expect(page.getByRole("heading", { name: "Use your own tables" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download SQL installer" })).toHaveAttribute(
+    "href", "https://github.com/PrahilBhowmik/DriftGuard/releases/download/v0.3.0/driftguard.sql");
+  await page.getByRole("link", { name: "Verify", exact: true }).click();
+  await expect(page).toHaveURL(/guide\.html#verify$/);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test("narrated product film plays, seeks, loads captions and pauses on exit", async ({page}) => {
   await page.goto("./");
   await page.getByRole("link", {name:"Watch the video"}).click();

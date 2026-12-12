@@ -2,7 +2,11 @@
 
 [Watch the narrated product demonstration](https://prahilbhowmik.github.io/DriftGuard/#video) or [try the interactive walkthrough](https://prahilbhowmik.github.io/DriftGuard/#demo).
 
-An orders-only implementation of lag-aware CDC reconciliation. Postgres 16 publishes order mutations and transaction markers to an embedded Debezium worker. A separate sink schema, durable inbox, and independently recorded order history let a read-only SQL comparison reconstruct the state due at the sink checkpoint.
+DriftGuard verifies PostgreSQL rows at a sink checkpoint. For your own PostgreSQL 16 tables, [download the SQL installer](https://github.com/PrahilBhowmik/DriftGuard/releases/download/v0.3.0/driftguard.sql) and follow the [installation and user guide](https://prahilbhowmik.github.io/DriftGuard/guide.html). The adapter discovers primary keys, snapshots existing rows, captures transactional changes, and compares or repairs a managed JSONB mirror. It can also compare a same-database sink that supplies its applied source revision.
+
+The implementation proceeds in three steps: atomically register and snapshot each source, capture independent reference history and queued changes, then advance the managed sink in whole revisions and verify at its checkpoint. Registration and repair are explicit operator actions. A per-table revision can include multiple rows in one transaction.
+
+The separate orders walkthrough uses Postgres logical replication and embedded Debezium. The one-order-per-transaction constraint below applies to that demo.
 
 ## Run the acceptance demo
 

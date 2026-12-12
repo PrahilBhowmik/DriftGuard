@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Install DriftGuard for your PostgreSQL tables</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="shell bar"><a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">DriftGuard</a>
+<nav aria-label="Guide navigation"><a href="#install">Install</a><a href="#register">Register</a><a href="#verify">Verify</a><a href="#operate">Operate</a></nav></div></header>
+<main class="shell">
+<div class="intro"><div><p class="kicker">Self-hosted / PostgreSQL 16</p><h1>Use your own tables</h1>
+<p>Install the SQL adapter in your database, register a table, and compare its rows at a known revision.</p></div></div>
+<article class="guide">
+<h2 id="install">Install the table adapter</h2>
+<p><a class="cta" href="https://github.com/PrahilBhowmik/DriftGuard/releases/download/v0.3.0/driftguard.sql">Download SQL installer</a></p>
+<p>You need PostgreSQL 16, the <code>psql</code> client, and a trusted role that owns the source table and can create a schema in its database. Start on a staging copy to measure capture overhead. Connect through your usual PostgreSQL service definition or connection settings. Keep credentials in your local PostgreSQL password file.</p>
+<pre>psql -X -h HOST -U TABLE_OWNER -d DATABASE -f driftguard.sql
+psql -X -h HOST -U TABLE_OWNER -d DATABASE</pre>
+<p>The remaining commands run inside psql. Installation creates a private <code>driftguard</code> schema. Rerunning the same installer preserves registrations and progress. Application writers keep their existing permissions. Row triggers write tracking data under the installing role.</p>
+
+<h2 id="register">Register an existing table</h2>
+<p>Replace <code>public.inventory</code> throughout with your schema-qualified table name. Registration discovers its primary key, locks the table against writes while copying existing rows, and installs tracking triggers in the same transaction. New and empty tables follow the same steps.</p>
+<pre>SELECT driftguard.register('public.inventory');
+SELECT source, keys, head, checkpoint FROM driftguard.tables;
+SELECT key, payload FROM driftguard.mirror
+WHERE source = 'public.inventory'::regclass AND payload IS NOT NULL
+LIMIT 10;</pre>
+<p>The initial snapshot is revision zero. Each subsequent committed transaction advances that table by one revision. Multiple changes to a key in one transaction collapse to its final state. Repeat registration for another table. Each table has its own checkpoint.</p>
+
+<h2 id="verify">Apply and verify</h2>
+<p>Make an ordinary application change. The source head advances immediately after commit. Before applying, the mirror can still be correct at its earlier checkpoint. Run one batch, then compare all keys at the resulting revision.</p>
+<pre>SELECT driftguard.apply('public.inventory', 100);
+SELECT * FROM driftguard.diff('public.inventory');</pre>
+<p>Zero rows means the managed mirror agrees at its checkpoint. A difference shows the primary key, expected row and actual row. SQL NULL in the expected or actual column means that row is absent. A JSON null inside a document represents a column value.</p>
+<p>To keep applying pending revisions, run this in a dedicated psql session. The second line repeats the query every two seconds. Stop with Ctrl+C.</p>
+<pre>SELECT driftguard.apply('public.inventory', 100)
+WHERE EXISTS (SELECT FROM driftguard.tables
+              WHERE source='public.inventory'::regclass AND head&gt;checkpoint);
+\watch 2</pre>
+
+<h2>Repair a key in the managed mirror</h2>
+<p>Copy the complete key object returned by the diff, including every component of a composite primary key. For a table with a text key named <code>sku</code>, a repair looks like this.</p>
+<pre>SELECT driftguard.heal('public.inventory', '{"sku":"A-17"}'::jsonb);
+SELECT * FROM driftguard.diff('public.inventory');</pre>
+<p>The repair locks progress, checks the key again and writes its expected value or deletion marker. It returns true when it changes the mirror. Verify with the second query. Repeating a completed repair returns false.</p>
+
+<h2>Compare an existing downstream table</h2>
+<p>The read-only comparison accepts a source table, an existing sink table in the same database and the source revision the sink has processed. Both tables must have matching column names, supported types and primary keys. Your pipeline must record its applied DriftGuard revision atomically with its sink writes. Obtain that revision and compare in the same read-only repeatable-read transaction.</p>
+<pre>BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+-- Example only: use 17 if your sink's recorded boundary really is 17.
+SELECT * FROM driftguard.compare_sink(
+  'public.inventory', 'replica.inventory', 17);
+COMMIT;</pre>
+<p>A WAL LSN, wall-clock time or the latest source revision cannot substitute for the sink’s recorded revision. Use the managed mirror when your pipeline cannot supply this mapping. Repair of an external table is left to its owner.</p>
+
+<h2 id="operate">Operating limits and maintenance</h2>
+<ul>
+<li>Use ordinary permanent PostgreSQL tables with a primary key. Supported key types are smallint, integer, bigint, UUID, text and varchar with deterministic collation. Composite keys and key changes are supported.</li>
+<li>Payloads support those types plus numeric, boolean, date, timestamp, timestamptz, bytea and jsonb. Rows are represented as JSONB. Domains, arrays, enums, partitioned or inherited tables, and row-level security are outside this release.</li>
+<li>Capture uses transactional PostgreSQL triggers. The downloadable orders demo separately uses embedded Debezium. The adapter requires no Java process, Docker service or logical replication slot. Verification covers row changes after registration while the triggers are enabled.</li>
+<li>Writers on the same registered table serialize on its revision row until commit. Keep write transactions short and acquire multiple tables in a consistent order. Benchmark write latency, history growth and full-table diff cost before expanding coverage.</li>
+<li>History contains full row images and grows with changes. Restrict access, back up the schema with the source, and monitor disk usage. The adapter has no automatic retention policy. DELETE preserves tombstones. TRUNCATE is blocked while registered.</li>
+<li>Apply in bounded batches and monitor head minus checkpoint. Run schema changes in a maintenance window. Changed columns or primary keys require a new baseline. Dropping or recreating a source table changes its identity.</li>
+</ul>
+<h2>Remove tracking</h2>
+<p>To retire one registered table, stop its apply session and back up any tracking history you need. This command removes its two triggers, revisions, pending events and managed mirror. The source rows and other registrations remain available.</p>
+<pre>SELECT driftguard.unregister('public.inventory');</pre>
+<p>For a full uninstall, stop the apply sessions and back up any history you need. As the owner, inspect the registered tables and schema dependencies first. The following command removes all DriftGuard registrations, history, mirrors, functions and dependent triggers across this database. It can also remove other objects you have made dependent on these objects.</p>
+<pre>SELECT source FROM driftguard.tables;
+-- Full uninstall, only after reviewing dependencies:
+DROP SCHEMA driftguard CASCADE;</pre>
+<p><a href="./#demo">Explore the orders walkthrough</a> · <a href="https://github.com/PrahilBhowmik/DriftGuard/releases/tag/v0.3.0">Release and source archive</a></p>
+</article></main></body></html>

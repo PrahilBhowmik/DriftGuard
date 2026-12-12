@@ -15,6 +15,8 @@ DriftGuard verifies whether the sink contains the order state due at its checkpo
 
 ## Model and reasoning effort
 
+The v0.3 onboarding milestone added a PostgreSQL-native adapter for existing tables. Codex used SQL implementation, Docker integration tests, and a public installation guide. A trigger-based adapter allowed atomic bootstrapping and per-table transaction checkpoints without requiring application writers to emit the demo's custom markers. The orders-specific Debezium worker remains a separate demonstration. The integration scenario installs twice, registers two independent tables, tests a composite key, rollback, key changes, deletion markers, external sink comparison and idempotent repair. [Installer](../install/driftguard.sql) · [Acceptance SQL](../tests/own_tables.sql) · [User guide](../web/public/guide.html)
+
 The product demonstration is an original Chrome screen recording of the orders walkthrough, narrated with a locally synthesized voice. Its English captions follow the narration. The browser suite checks playback, seeking, caption availability and pausing when the viewer leaves the video page. [Watch the demonstration](https://prahilbhowmik.github.io/DriftGuard/#video)
 
 The product-page redesign adds an overview and an original source/sink illustration. Route coverage checks the demo and setup entry points, the mobile layout and existing deep links alongside the playback and pipeline checks.
