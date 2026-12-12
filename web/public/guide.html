@@ -13,6 +13,7 @@
 <p>Install the SQL adapter in your database, register a table, and compare its rows at a known revision.</p></div></div>
 <article class="guide">
 <h2 id="install">Install the table adapter</h2>
+<p><a href="./#installation-video">Watch the installation on a real inventory table</a> to see the commands and their PostgreSQL output.</p>
 <p><a class="cta" href="https://github.com/PrahilBhowmik/DriftGuard/releases/download/v0.3.0/driftguard.sql">Download SQL installer</a></p>
 <p>You need PostgreSQL 16, the <code>psql</code> client, and a trusted role that owns the source table and can create a schema in its database. Start on a staging copy to measure capture overhead. Connect through your usual PostgreSQL service definition or connection settings. Keep credentials in your local PostgreSQL password file.</p>
 <pre>psql -X -h HOST -U TABLE_OWNER -d DATABASE -f driftguard.sql

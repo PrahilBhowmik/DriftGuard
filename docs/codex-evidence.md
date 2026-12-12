@@ -15,6 +15,8 @@ DriftGuard verifies whether the sink contains the order state due at its checkpo
 
 ## Model and reasoning effort
 
+For the own-table installation film, Codex downloaded the published v0.3.0 SQL asset through the public guide and checked it against the repository installer. It used a disposable PostgreSQL 16 instance, a non-superuser table owner, and an inventory table with synthetic rows. The recording shows actual psql output from installation, registration, healthy lag, apply, a deliberately dropped queued update and verified repair. The guide links to the separately captioned film. [Watch the installation](https://prahilbhowmik.github.io/DriftGuard/#installation-video)
+
 The v0.3 onboarding milestone added a PostgreSQL-native adapter for existing tables. Codex used SQL implementation, Docker integration tests, and a public installation guide. A trigger-based adapter allowed atomic bootstrapping and per-table transaction checkpoints without requiring application writers to emit the demo's custom markers. The orders-specific Debezium worker remains a separate demonstration. The integration scenario installs twice, registers two independent tables, tests a composite key, rollback, key changes, deletion markers, external sink comparison and idempotent repair. [Installer](../install/driftguard.sql) · [Acceptance SQL](../tests/own_tables.sql) · [User guide](../web/public/guide.html)
 
 The product demonstration is an original Chrome screen recording of the orders walkthrough, narrated with a locally synthesized voice. Its English captions follow the narration. The browser suite checks playback, seeking, caption availability and pausing when the viewer leaves the video page. [Watch the demonstration](https://prahilbhowmik.github.io/DriftGuard/#video)

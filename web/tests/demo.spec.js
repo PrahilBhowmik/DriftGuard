@@ -2,6 +2,23 @@ const { test, expect } = require("@playwright/test");
 const trace = require("../public/trace.json");
 const read = (page, id) => page.locator("#" + id);
 
+test("installation guide opens the captioned database recording and links back to the overview film", async ({page}) => {
+  await page.goto("./guide.html#install");
+  await page.getByRole("link",{name:"Watch the installation on a real inventory table"}).click();
+  const installation = read(page,"installation-film");
+  await expect(installation).toBeVisible();
+  await installation.evaluate(async video => {
+    video.muted = true;
+    video.textTracks[0].mode = "showing";
+    await video.play();
+    video.currentTime = video.duration * 0.75;
+  });
+  await expect.poll(() => installation.evaluate(v => v.textTracks[0].activeCues?.length || 0)).toBeGreaterThan(0);
+  await page.getByRole("link",{name:"Watch the product overview"}).click();
+  await expect(read(page,"film")).toBeVisible();
+  expect(await installation.evaluate(v => v.paused)).toBe(true);
+});
+
 test("own-table onboarding exposes the installer and checkpoint guide", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "Use your own tables" }).click();
