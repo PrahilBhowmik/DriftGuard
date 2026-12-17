@@ -4,4 +4,5 @@ output/*.zip
 web/node_modules/
 web/test-results/
 web/public/live.json
+web/public/engine/
 web/public/*.tmp

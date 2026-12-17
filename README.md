@@ -1,5 +1,9 @@
 # DriftGuard
 
+[Launch the live PostgreSQL sandbox](https://prahilbhowmik.github.io/DriftGuard/sandbox.html). Save a row, drop the next delivery and heal the affected SKU. Each tab runs the SQL adapter in an isolated, in-memory PGlite database. Reloading clears the session. The Debezium walkthrough is separate.
+
+To serve the sandbox locally, run `npm ci` and `npm run build` in `web` before serving `web/public`. The build copies the pinned browser engine and extracts the fresh-install SQL from the released adapter source. `npm test` runs this build before Playwright.
+
 [Watch the installation on an existing PostgreSQL inventory table](https://prahilbhowmik.github.io/DriftGuard/#installation-video). The recording follows the public SQL installer through registration, apply, mismatch detection and verified repair.
 
 [Watch the narrated product demonstration](https://prahilbhowmik.github.io/DriftGuard/#video) or [try the interactive walkthrough](https://prahilbhowmik.github.io/DriftGuard/#demo).

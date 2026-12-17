@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Live PostgreSQL sandbox | DriftGuard</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sandbox.css">
+  <script type="module" src="sandbox.js"></script>
+</head>
+<body>
+<header><div class="shell bar">
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34">DriftGuard</a>
+  <nav aria-label="Main"><a href="./#demo">Pipeline demo</a><a href="guide.html">Installation guide</a></nav>
+</div></header>
+<main class="shell">
+  <div class="intro"><div>
+    <p class="kicker">PostgreSQL · Live sandbox</p>
+    <h1>Inventory reconciliation</h1>
+    <p>Save the suggested change, then apply it to clear the lag or drop it to reveal drift.</p>
+  </div><button id="reset" disabled>Reset sandbox</button></div>
+  <p id="status" role="status">Starting PostgreSQL in this tab… The first visit downloads the database engine.</p>
+  <fieldset disabled id="workspace" aria-label="Inventory sandbox">
+    <div class="pair">
+      <article>
+        <h2>Source <small>Revision <b id="head">–</b></small></h2>
+        <table aria-label="Source inventory"><thead><tr><th>SKU</th><th>On hand</th></tr></thead><tbody id="source"></tbody></table>
+        <form id="editor">
+          <label>SKU<input id="sku" value="A-17" maxlength="16" pattern="[A-Za-z0-9_\-]{1,16}" title="Use letters, digits, underscores or hyphens" required></label>
+          <label>On hand<input id="qty" type="number" min="0" max="999999" value="9" required></label>
+          <button class="primary">Save row</button><button type="button" id="remove">Delete row</button>
+        </form>
+      </article>
+      <article>
+        <h2>Mirror <small>Checkpoint <b id="checkpoint">–</b></small></h2>
+        <table aria-label="Mirror inventory"><thead><tr><th>SKU</th><th>On hand</th></tr></thead><tbody id="mirror"></tbody></table>
+        <div class="delivery">
+          <span id="queue">Delivery paused</span>
+          <button id="apply" class="primary">Apply next</button><button id="drop">Drop next</button>
+        </div>
+      </article>
+    </div>
+    <article class="comparison">
+      <h2>Comparison</h2>
+      <div class="metrics"><span>Naive differences <strong id="naive">–</strong></span>
+        <span>Confirmed drift <strong id="drift">–</strong></span></div>
+      <div id="issues"></div>
+    </article>
+  </fieldset>
+  <p class="note">Enter a new SKU to insert a row. Delivery advances one revision per click. Dropping skips its payload and advances the checkpoint.</p>
+  <p class="note">This tab runs DriftGuard’s trigger-based SQL adapter in PGlite. Refresh to discard your changes. <a href="./#local">Run Debezium locally</a>.</p>
+</main>
+</body>
+</html>

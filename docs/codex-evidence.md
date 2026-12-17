@@ -35,3 +35,9 @@ Codex was the coding agent. The session identifies the agent as GPT-6-based. The
 | Prepare a release | Git inspection, review, packaging and executable checks | The repository and the downloadable artifact can be checked independently. |
 
 For future milestones, record the model and effort displayed at the time alongside the task, reason for that choice, commit and observed result.
+
+## December 17 · Live PostgreSQL sandbox
+
+Codex (gpt-6.3-astra, effort unavailable) integrated PGlite, packaged the adapter from its fresh-install SQL branch and exercised the UI with Playwright. A tab-local database avoids a shared cloud login and isolates destructive demo actions. A hosted Debezium worker would require separate infrastructure. The existing Compose stack covers that capture path.
+
+On Windows, all 13 Chrome tests passed with `npm test` in `web`, including missed inserts and deletes, repair with a newer revision queued, reset, invalid input, tab isolation, narrow layout and failed download recovery. The generated SQL also passed `tests/own_tables.sql` in Node with PGlite after omitting the psql directive. The milestone commit is searchable with `git log --grep="Launch live PostgreSQL sandbox"`.
