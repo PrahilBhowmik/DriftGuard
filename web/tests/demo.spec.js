@@ -17,6 +17,7 @@ test("sandbox tutorial plays from the library and opens a working database", asy
   await page.getByRole("link", {name:/Repair a missed inventory update/}).click();
   const film = read(page, "sandbox-film");
   await playAt(film, 39);
+  expect(await film.evaluate(v => Math.round(v.duration))).toBe(56);
   await expect.poll(() => film.evaluate(v => v.textTracks[0].activeCues?.[0]?.text)).toContain("Heal");
   await page.getByRole("link", {name:"Launch live sandbox"}).click();
   await expect(read(page, "workspace")).toBeEnabled({timeout:25000});
