@@ -1,53 +1,53 @@
-# Codex evidence pack
+# DriftGuard · Codex evidence pack
 
-DriftGuard verifies whether the sink contains the order state due at its checkpoint. An order showing “pending” can be correct while capture lags and wrong once the sink processes the payment revision. The entrant supplied the problem, fault scenarios and December 21 demo target.
+**Build with Codex · PrahilBhowmik · December 6–17, 2026**
 
-| Stage | Decision or activity | Inspect or reproduce |
-|---|---|---|
-| Understand | Followed one payment through normal delivery, lag and a dropped update. Defined a false alarm as a key flagged despite matching its checkpoint. | [Illustrated report, pages 1–2](../output/pdf/driftguard-illustrated-report.pdf) |
-| Plan | Scoped the first release to one order mutation per transaction. Selected Postgres for the sink and an exact comparison so the core claim can be tested before optimizing range checksums. | [Scope and limitations](../README.md#first-slice-boundaries) |
-| Build | Used Codex repository edits, Maven and Docker to connect embedded Debezium to Postgres WAL. Added independent history, a durable inbox, a monotonic checkpoint and versioned deletes. | [Capture worker](../capture/src/main/java/Capture.java) and [SQL](../db/init.sql), commit `1c22cc2` |
-| Test | Ran the live acceptance scenario twice, including after worker recreation with retained offsets. A paused sink passed aligned comparison, a dropped payment failed it, repair restored agreement, repeat repair made no change and deletion left a tombstone. | [Executable assertions](../demo.py); run `python demo.py` |
-| Review | Inspected Compose, capture, SQL and CI for release readiness. Found a fixed database password in the original local preview. Replaced the default with a locally generated secret. Checked that repeat setup preserves it. Source and sink still share the demo database role. | [Provisioning](../setup_demo.py), [regression test](../tests/test_setup.py) and [Compose configuration](../compose.yaml) |
-| Document | Produced a diagrammatic walkthrough, setup and inspection instructions, and agent guidance for changes to reconciliation. | [Report](../output/pdf/driftguard-illustrated-report.pdf), [README](../README.md) and [AGENTS.md](../AGENTS.md) |
-| Ship | Packaged the tracked project as a local source release with the report, evidence pack, tests and setup instructions. The release runs with Docker Compose and Python 3. | Extract the ZIP and follow [Run the acceptance demo](../README.md#run-the-acceptance-demo). Public release pending. |
-| Automate | Configured GitHub Actions to test local setup, build a fresh Compose stack, run the integration assertions, show service logs on failure and stop the stack. | [Acceptance workflow](../.github/workflows/acceptance.yml) and [passing hosted run for e680263](https://github.com/PrahilBhowmik/DriftGuard/actions/runs/47681452530). |
+A customer pays, but the dashboard still shows “pending.” A comparison against the latest source flags the row immediately. DriftGuard asks which version the sink has processed and checks the row against independent source history at that revision. That distinction determines whether an operator should wait or repair.
+
+[Live product](https://prahilbhowmik.github.io/DriftGuard/) · [Source and history](https://github.com/PrahilBhowmik/DriftGuard) · [Agent instructions](../AGENTS.md) · [Passing acceptance run](https://github.com/PrahilBhowmik/DriftGuard/actions/runs/50098975507)
+
+## Judge walkthrough
+
+Open the [live sandbox](https://prahilbhowmik.github.io/DriftGuard/sandbox.html) in a fresh tab. Leave the suggested SKU and quantity in place. Each click runs the PostgreSQL adapter against synthetic inventory in an isolated PGlite database.
+
+| Action | Source / mirror | Naive differences | Confirmed drift | What changed |
+| --- | --- | ---: | ---: | --- |
+| Open the page | 12 / 12 | 0 | 0 | Both sides start at revision 0. |
+| Save row | 9 / 12 | 1 | 0 | The mirror still owes only revision 0. |
+| Drop next | 9 / 12 | 1 | 1 | The checkpoint advances to 1 without the payload. |
+| Heal A-17 | 9 / 9 | 0 | 0 | The adapter rechecks the key and restores its expected value. |
+
+**A harder case** — Reset, save 9, drop it, then save 12 before healing. Now both visible rows say 12. The naive count is zero, but the checkpoint still requires 9. Heal restores 9 and **Apply next** delivers 12. [Executable regression](../web/tests/sandbox.spec.js)
+
+The [orders viewer](https://prahilbhowmik.github.io/DriftGuard/#demo) replays a six-phase trace from a separate PostgreSQL and embedded Debezium pipeline. Run that stack with [Docker Compose and Python](../README.md#run-the-acceptance-demo) to exercise logical replication, restart recovery and tombstones. The [56-second sandbox film](https://prahilbhowmik.github.io/DriftGuard/#sandbox-video) covers the browser path.
+
+## Eight lifecycle stages
+
+| Stage | How the entrant used Codex | Inspect the result |
+| --- | --- | --- |
+| Understand | The entrant supplied the CDC failure cases. Codex traced order 42 through payment, lag and loss and illustrated why identical visible values can require different actions. | [Illustrated report](../output/pdf/driftguard-illustrated-report.pdf) and [trace assertions](../tests/test_trace.py) |
+| Plan | Bounded the first experiment to one order per transaction, an exact PostgreSQL comparison and a second schema. This made checkpoint correctness testable before attempting range checksums or a Parquet sink. | [Scope](../README.md#first-slice-boundaries) · [Deployment planning](https://github.com/PrahilBhowmik/DriftGuard/commit/d6f51fd) |
+| Build | Codex edited Java and SQL, built the containers and traced capture through the inbox. Independent history survives a dropped delivery. A later trigger adapter registers existing tables without custom markers in application writes. | [Worker](../capture/src/main/java/Capture.java) · [Orders SQL](../db/init.sql) · [Adapter](../install/driftguard.sql) |
+| Test | Ran configuration and trace assertions, Compose acceptance, SQL integration and Playwright. Tested dropped inserts, missed deletes, superseded repairs, restart, rollback, composite keys and tab isolation. | [Pipeline cases](../test_pipeline_edges.py) · [Adapter cases](../tests/own_tables.sql) · [Browser tests](../web/tests) |
+| Review | Code inspection found a fixed demo password in the early preview. Codex replaced it with a generated local value and verified repeat setup preserves it. Browser diagnostics later caught fallback decoding failures and a navigation race. | [Setup](../setup_demo.py) · [Regression](../tests/test_setup.py) · [Review trail](#review-and-verification) |
+| Document | Codex produced the report, installation steps, and original screen recordings with synthesized narration and English captions. The installation film uses the published installer with a non-superuser owner on a disposable PostgreSQL 16 database. | [Guide](https://prahilbhowmik.github.io/DriftGuard/guide.html) · [Installation film](https://prahilbhowmik.github.io/DriftGuard/#installation-video) · [Product film](https://prahilbhowmik.github.io/DriftGuard/#video) |
+| Ship | Published the downloadable orders demo and table adapter, then added browser-side PostgreSQL to GitHub Pages. Tab isolation lets visitors drop events without affecting other sessions or needing a cloud account. | [Orders release](https://github.com/PrahilBhowmik/DriftGuard/releases/tag/v0.2.0) · [Adapter release](https://github.com/PrahilBhowmik/DriftGuard/releases/tag/v0.3.0) · [Sandbox](https://prahilbhowmik.github.io/DriftGuard/sandbox.html) |
+| Automate | GitHub Actions builds the stack, records a fresh trace, restarts capture, installs the adapter twice and runs Chromium. Deployment depends on acceptance success. Failed jobs collect logs and stop services. | [Workflow](../.github/workflows/acceptance.yml) · [Run history](https://github.com/PrahilBhowmik/DriftGuard/actions) |
 
 ## Model and reasoning effort
 
-For the own-table installation film, Codex downloaded the published v0.3.0 SQL asset through the public guide and checked it against the repository installer. It used a disposable PostgreSQL 16 instance, a non-superuser table owner, and an inventory table with synthetic rows. The recording shows actual psql output from installation, registration, healthy lag, apply, a deliberately dropped queued update and verified repair. The guide links to the separately captioned film. [Watch the installation](https://prahilbhowmik.github.io/DriftGuard/#installation-video)
+| Milestone | Recorded model / effort | Capability choice and evidence |
+| --- | --- | --- |
+| Dec 6–7 · Pipeline, CI, viewer and overview | GPT-6-based Codex. Exact variant and effort unavailable. | Reasoned through transaction ordering, then used real WAL capture and restart tests to validate it. Browser checks covered trace playback. [1c22cc2](https://github.com/PrahilBhowmik/DriftGuard/commit/1c22cc2) · [979d175](https://github.com/PrahilBhowmik/DriftGuard/commit/979d175) · [e680263](https://github.com/PrahilBhowmik/DriftGuard/commit/e680263) · [6c685f1](https://github.com/PrahilBhowmik/DriftGuard/commit/6c685f1) · [90643ee](https://github.com/PrahilBhowmik/DriftGuard/commit/90643ee) · [3c9ad52](https://github.com/PrahilBhowmik/DriftGuard/commit/3c9ad52) · [b1aa72f](https://github.com/PrahilBhowmik/DriftGuard/commit/b1aa72f) |
+| Dec 12 · Adapter and installation film | Exact variant and effort unavailable. | Used database integration tests for schema and transaction behavior. Downloaded the public SQL asset, compared it to source and recorded real psql output. [4758ec2](https://github.com/PrahilBhowmik/DriftGuard/commit/4758ec2) · [5bb6f4f](https://github.com/PrahilBhowmik/DriftGuard/commit/5bb6f4f) |
+| Dec 17 · Sandbox and films | `gpt-6.3-astra` · effort unavailable | Used Codex to integrate PGlite, record Chrome, synchronize narration with FFmpeg and debug browser decoding. Playwright checks the resulting behavior. [ad3f9e6](https://github.com/PrahilBhowmik/DriftGuard/commit/ad3f9e6) · [3ffc707](https://github.com/PrahilBhowmik/DriftGuard/commit/3ffc707) · [f7e743e](https://github.com/PrahilBhowmik/DriftGuard/commit/f7e743e) · [21fd4ff](https://github.com/PrahilBhowmik/DriftGuard/commit/21fd4ff) |
+| Dec 17 · Submission audit | `gpt-6.3-astra` · effort unavailable | Checked the [published criteria](https://www.geeksforgeeks.org/build-with-codex-access-code#challenge), repository visibility, releases and hosted results. Replaced the stale pending-release section with public evidence. [Pack history](https://github.com/PrahilBhowmik/DriftGuard/commits/master/docs/codex-evidence.md) |
 
-The v0.3 onboarding milestone added a PostgreSQL-native adapter for existing tables. Codex used SQL implementation, Docker integration tests, and a public installation guide. A trigger-based adapter allowed atomic bootstrapping and per-table transaction checkpoints without requiring application writers to emit the demo's custom markers. The orders-specific Debezium worker remains a separate demonstration. The integration scenario installs twice, registers two independent tables, tests a composite key, rollback, key changes, deletion markers, external sink comparison and idempotent repair. [Installer](../install/driftguard.sql) · [Acceptance SQL](../tests/own_tables.sql) · [User guide](../web/public/guide.html)
+The available records do not establish model switching or effort comparisons. The work concentrated reasoning on the checkpoint boundary, atomic registration and repair under newer queued writes. Repeatable checks handle row counts, playback, route navigation and release verification.
 
-The product demonstration is an original Chrome screen recording of the orders walkthrough, narrated with a locally synthesized voice. Its English captions follow the narration. The browser suite checks playback, seeking, caption availability and pausing when the viewer leaves the video page. [Watch the demonstration](https://prahilbhowmik.github.io/DriftGuard/#video)
+## Review and verification
 
-The product-page redesign adds an overview and an original source/sink illustration. Route coverage checks the demo and setup entry points, the mobile layout and existing deep links alongside the playback and pipeline checks.
-
-The interactive milestone adds a public trace viewer and a local following mode. The CI workflow records a fresh database trace, checks dropped inserts, missed deletes, reinsertions and superseded repairs, restarts capture and runs Chromium tests before deploying the public viewer. [Browser tests](../web/tests/demo.spec.js) · [Pipeline edge cases](../test_pipeline_edges.py)
-
-Codex was the coding agent. The session identifies the agent as GPT-6-based. The exact selectable model variant and reasoning-effort setting for each earlier session were not recorded. No model switching or effort comparisons are claimed.
-
-| Work | Capability used | Why it fit |
-|---|---|---|
-| Design the comparison boundary | Documentation lookup and technical reasoning | PostgreSQL history and checkpoint semantics determine whether an alert is valid. |
-| Implement and debug capture | Workspace editing, container builds, logs and end-to-end execution | An actual logical replication stream exposes offset, dependency and restart issues that a mock cannot exercise. |
-| Explain the mechanism | PDF generation and rendered-page inspection | The same order can be followed through two different checkpoints. |
-| Prepare a release | Git inspection, review, packaging and executable checks | The repository and the downloadable artifact can be checked independently. |
-
-For future milestones, record the model and effort displayed at the time alongside the task, reason for that choice, commit and observed result.
-
-## December 17 · Live PostgreSQL sandbox
-
-### Product walkthroughs
-
-Codex (gpt-6.3-astra, effort unavailable) recorded the public sandbox with Chrome, synchronized synthesized narration and captions, and edited the product overview with FFmpeg. The recording shows the mirror at nine units when the checkpoint expects seven, then the verified repair. The homepage links the three recordings directly. VP8 replaced VP9 after fallback decoding failed in Chrome. A range-capable test server lets Playwright verify seeking as well as playback. All 17 tests passed in local Windows Chrome, including forced MP4 failure on all three routes. Find the commit with `git log --grep="Publish narrated sandbox"`.
-
-Playback verification in signed-out Chrome found an extra three seconds from frame rounding. Codex rebuilt the sandbox film using millisecond capture timestamps, checked the frames at 14, 24, 35 and 46 seconds, and added a duration assertion for the 56-second recording.
-
-GitHub Actions run 50098126772 exposed an asynchronous hash navigation race. Codex added a check that the outgoing film is hidden before asserting that playback has stopped, preserving both requirements.
-
-### Browser database
-
-Codex (gpt-6.3-astra, effort unavailable) integrated PGlite, packaged the adapter from its fresh-install SQL branch and exercised the UI with Playwright. A tab-local database avoids a shared cloud login and isolates destructive demo actions. A hosted Debezium worker would require separate infrastructure. The existing Compose stack covers that capture path.
-
-On Windows, all 13 Chrome tests passed with `npm test` in `web`, including missed inserts and deletes, repair with a newer revision queued, reset, invalid input, tab isolation, narrow layout and failed download recovery. The generated SQL also passed `tests/own_tables.sql` in Node with PGlite after omitting the psql directive. The milestone commit is searchable with `git log --grep="Launch live PostgreSQL sandbox"`.
+- **Database correctness.** The trace test expects naive/aligned counts of 1/0 during lag and 1/1 after loss. The [acceptance script](../demo.py) verifies repair, a second no-op repair and deletion. The adapter suite also checks disabled triggers and changed schemas.
+- **Browser reliability.** Forced MP4 failure exposed VP9 decoding errors. The replacement VP8 files played and sought successfully. Frame timing was corrected to 56 seconds. A [failed CI run](https://github.com/PrahilBhowmik/DriftGuard/actions/runs/50098126772) read pause state before navigation completed. The [fix](https://github.com/PrahilBhowmik/DriftGuard/commit/21fd4ff) waits for the old player to disappear and retains the pause assertion. [Passing rerun](https://github.com/PrahilBhowmik/DriftGuard/actions/runs/50098975507)
+- **Verification environment.** All 17 Playwright tests passed in local Windows Chrome. Hosted Ubuntu acceptance passed at `21fd4ff`. Signed-out Chrome verified all three films in both formats at 360 px, including caption loading, audio decoding and seeking. The submission audit reran both Python unit tests and the public save, drop and heal flow.
+- **Scope.** The orders demo enforces one order mutation per transaction. The trigger adapter supports multi-row revisions per registered table. Repair targets the managed mirror. External same-database sinks supply a source revision for comparison. Exact comparison can scan the full table. Range-checksum benchmarks and automatic root-cause classification remain future work.
