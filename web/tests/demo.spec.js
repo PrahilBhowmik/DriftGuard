@@ -32,6 +32,7 @@ for (const route of ["sandbox-video", "video", "installation-video"]) {
     await expect.poll(() => film.evaluate(v => v.currentSrc)).toMatch(/\.webm$/);
     await expect.poll(() => film.evaluate(v => v.currentTime)).toBeGreaterThan(28.3);
     await page.locator("#film-nav a:not([aria-current])").first().click();
+    await expect(film).toBeHidden();
     expect(await film.evaluate(v => v.paused)).toBe(true);
   });
 }

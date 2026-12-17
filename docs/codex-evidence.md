@@ -44,6 +44,8 @@ Codex (gpt-6.3-astra, effort unavailable) recorded the public sandbox with Chrom
 
 Playback verification in signed-out Chrome found an extra three seconds from frame rounding. Codex rebuilt the sandbox film using millisecond capture timestamps, checked the frames at 14, 24, 35 and 46 seconds, and added a duration assertion for the 56-second recording.
 
+GitHub Actions run 50098126772 exposed an asynchronous hash navigation race. Codex added a check that the outgoing film is hidden before asserting that playback has stopped, preserving both requirements.
+
 ### Browser database
 
 Codex (gpt-6.3-astra, effort unavailable) integrated PGlite, packaged the adapter from its fresh-install SQL branch and exercised the UI with Playwright. A tab-local database avoids a shared cloud login and isolates destructive demo actions. A hosted Debezium worker would require separate infrastructure. The existing Compose stack covers that capture path.
