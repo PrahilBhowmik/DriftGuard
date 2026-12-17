@@ -38,6 +38,12 @@ For future milestones, record the model and effort displayed at the time alongsi
 
 ## December 17 · Live PostgreSQL sandbox
 
+### Product walkthroughs
+
+Codex (gpt-6.3-astra, effort unavailable) recorded the public sandbox with Chrome, synchronized synthesized narration and captions, and edited the product overview with FFmpeg. The recording shows the mirror at nine units when the checkpoint expects seven, then the verified repair. The homepage links the three recordings directly. VP8 replaced VP9 after fallback decoding failed in Chrome. A range-capable test server lets Playwright verify seeking as well as playback. All 17 tests passed in local Windows Chrome, including forced MP4 failure on all three routes. Find the commit with `git log --grep="Publish narrated sandbox"`.
+
+### Browser database
+
 Codex (gpt-6.3-astra, effort unavailable) integrated PGlite, packaged the adapter from its fresh-install SQL branch and exercised the UI with Playwright. A tab-local database avoids a shared cloud login and isolates destructive demo actions. A hosted Debezium worker would require separate infrastructure. The existing Compose stack covers that capture path.
 
 On Windows, all 13 Chrome tests passed with `npm test` in `web`, including missed inserts and deletes, repair with a newer revision queued, reset, invalid input, tab isolation, narrow layout and failed download recovery. The generated SQL also passed `tests/own_tables.sql` in Node with PGlite after omitting the psql directive. The milestone commit is searchable with `git log --grep="Launch live PostgreSQL sandbox"`.

@@ -615,5 +615,22 @@ nav a:hover, .repo:hover {color: #383ac1}
  .intro {padding-block:24px 15px}
 }
 .hero-actions .setup-link {color:#dae3f7;text-underline-offset:4px;text-decoration:underline;padding-inline:8px}
-#film, #installation-film {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101828;border-radius:10px}
+main video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101828;border-radius:10px}
+#library {padding:42px 0;border-bottom:1px solid var(--line)}
+#library h2 {font-size:clamp(27px,3vw,36px);letter-spacing:-.045em;margin:0 0 22px}
+.films {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.films a {position:relative;color:var(--ink);text-decoration:none;font-size:19px;font-weight:650;letter-spacing:-.025em}
+.films img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.films a::before {content:"▶";position:absolute;top:14px;left:14px;padding:8px 14px;border-radius:24px;background:#10182ae8;color:white;font-size:14px}
+.films span {display:block;margin:14px 0 4px;color:var(--muted);font-size:14px;letter-spacing:0}
+.films a:hover, #film-nav a[aria-current] {color:var(--violet)}
+#film-nav {display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:24px;border-bottom:1px solid var(--line)}
+#film-nav a {color:var(--muted);font-weight:600;text-decoration:none;padding-bottom:10px;font-size:14px}
+#film-nav a[aria-current] {border-bottom:3px solid currentColor}
+section[id$="video"] .intro {flex-wrap:wrap}
+@media(max-width:720px) {
+  .films {grid-template-columns:1fr}
+  #film-nav {gap:10px}
+  #film-nav a {font-size:13px}
+}
 .film-links {display:flex;flex-wrap:wrap;gap:12px 26px;margin:18px 0 40px}

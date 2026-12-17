@@ -14,7 +14,7 @@ async function counts(page, naive, drift) {
 
 test("checkpoint repair excludes future changes and reset clears pending work", async ({page}) => {
   await page.goto("./");
-  await page.getByText("Launch live sandbox").click();
+  await page.getByRole("link", {name:"Launch live sandbox"}).click();
   await ready(page);
   await counts(page, 0, 0);
   await expect(page.locator("#drop")).toBeDisabled();

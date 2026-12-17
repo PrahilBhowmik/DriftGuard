@@ -8,9 +8,7 @@ module.exports = defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command:
-      (process.platform === "win32" ? "python" : "python3") +
-      " -m http.server 8731 --bind 127.0.0.1 --directory public",
+    command: "sirv public --host 127.0.0.1 --port 8731 --dev",
     url: "http://127.0.0.1:8731",
     reuseExistingServer: false,
   },

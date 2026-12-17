@@ -1,5 +1,7 @@
 # DriftGuard
 
+[Watch the 56-second sandbox tutorial](https://prahilbhowmik.github.io/DriftGuard/#sandbox-video) to see a delayed inventory change, a dropped delivery and a one-row repair.
+
 [Launch the live PostgreSQL sandbox](https://prahilbhowmik.github.io/DriftGuard/sandbox.html). Save a row, drop the next delivery and heal the affected SKU. Each tab runs the SQL adapter in an isolated, in-memory PGlite database. Reloading clears the session. The Debezium walkthrough is separate.
 
 To serve the sandbox locally, run `npm ci` and `npm run build` in `web` before serving `web/public`. The build copies the pinned browser engine and extracts the fresh-install SQL from the released adapter source. `npm test` runs this build before Playwright.

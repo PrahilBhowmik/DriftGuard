@@ -80,3 +80,6 @@ To try it yourself, choose Run locally.
 
 00:01:22.677 --> 00:01:28.368
 Download the release and use these three commands to start the pipeline and run the same checks.
+
+00:01:29.350 --> 00:01:35.620
+Try DriftGuard in the live sandbox. This tab runs its own Postgres database.

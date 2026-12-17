@@ -2,6 +2,39 @@ const { test, expect } = require("@playwright/test");
 const trace = require("../public/trace.json");
 const read = (page, id) => page.locator("#" + id);
 
+async function playAt(film, seconds) {
+  await film.evaluate(async video => {
+    video.muted = true;
+    video.textTracks[0].mode = "showing";
+    await video.play();
+  });
+  await expect.poll(() => film.evaluate(v => v.seekable.length && v.seekable.end(0))).toBeGreaterThan(seconds);
+  await film.evaluate((video, time) => { video.currentTime = time; }, seconds);
+}
+
+test("sandbox tutorial plays from the library and opens a working database", async ({page}) => {
+  await page.goto("./");
+  await page.getByRole("link", {name:/Repair a missed inventory update/}).click();
+  const film = read(page, "sandbox-film");
+  await playAt(film, 39);
+  await expect.poll(() => film.evaluate(v => v.textTracks[0].activeCues?.[0]?.text)).toContain("Heal");
+  await page.getByRole("link", {name:"Launch live sandbox"}).click();
+  await expect(read(page, "workspace")).toBeEnabled({timeout:25000});
+});
+
+for (const route of ["sandbox-video", "video", "installation-video"]) {
+  test("WebM fallback plays and seeks on " + route, async ({page}) => {
+    await page.route("**/*.mp4", request => request.abort());
+    await page.goto("./#" + route);
+    const film = page.locator("#" + route + " video");
+    await playAt(film, 28);
+    await expect.poll(() => film.evaluate(v => v.currentSrc)).toMatch(/\.webm$/);
+    await expect.poll(() => film.evaluate(v => v.currentTime)).toBeGreaterThan(28.3);
+    await page.locator("#film-nav a:not([aria-current])").first().click();
+    expect(await film.evaluate(v => v.paused)).toBe(true);
+  });
+}
+
 test("installation guide opens the captioned database recording and links back to the overview film", async ({page}) => {
   await page.goto("./guide.html#install");
   await page.getByRole("link",{name:"Watch the installation on a real inventory table"}).click();

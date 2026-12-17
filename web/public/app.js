@@ -52,7 +52,7 @@ let frames = [],
 
 function page() {
   const route = location.hash.slice(1);
-  if (["local", "about", "demo", "overview", "video", "installation-video"].includes(route)) return route;
+  if (["local", "about", "demo", "overview", "video", "installation-video", "sandbox-video"].includes(route)) return route;
   return live ? "demo" : "overview";
 }
 
@@ -66,9 +66,16 @@ function navigate() {
   pause();
   const route = page();
   el("overview").hidden = route !== "overview";
-  if (route !== "video") el("film").pause();
-  if (route !== "installation-video") el("installation-film").pause();
-  for (const id of ["demo", "local", "about", "video", "installation-video"]) {
+  el("library").hidden = route !== "overview";
+  el("film-nav").hidden = !route.endsWith("video");
+  for (const link of el("film-nav").children) {
+    if (link.hash === "#" + route) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  for (const film of document.querySelectorAll("video")) {
+    if (film.closest("section").id !== route) film.pause();
+  }
+  for (const id of ["demo", "local", "about", "video", "installation-video", "sandbox-video"]) {
     el(id).hidden = route !== id && !(route === "overview" && id === "demo");
   }
   for (const a of document.querySelectorAll("nav a")) {

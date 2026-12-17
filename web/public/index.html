@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0c1220" />
-    <meta name="description" content="Verify PostgreSQL change data capture at the sink checkpoint. Explore a recorded pipeline, detect a dropped update, and follow its repair." />
+    <meta name="description" content="Detect and repair missed PostgreSQL changes at the sink checkpoint. Try a live database in your browser or install DriftGuard on your own tables." />
     <title>DriftGuard | CDC reconciliation for PostgreSQL</title>
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
@@ -29,7 +29,7 @@
         <div class="hero-copy">
           <p class="category">Change data capture</p>
           <h1 id="product-heading">Catch drift.<br>Verify the fix.</h1>
-          <p class="lead">DriftGuard compares PostgreSQL rows at the sink’s checkpoint, so you can distinguish replication lag from a lost update and repair the affected row.</p>
+          <p class="lead">See which PostgreSQL changes are still in transit and which went missing. DriftGuard checks the sink’s last applied revision and repairs only the affected rows.</p>
           <div class="hero-actions"><a class="action-main" href="sandbox.html">Launch live sandbox</a><a class="action-secondary" href="guide.html">Use your own tables</a><a class="setup-link" href="#demo">Explore the demo</a><a class="setup-link" href="#video">Watch the video</a><a class="setup-link" href="#local">Set up locally</a></div>
         </div>
         <figure class="signal-figure">
@@ -37,15 +37,40 @@
           <figcaption><span class="legend-source">Source</span><span class="legend-sink">Sink</span><span>Signal illustration</span></figcaption>
         </figure>
       </div>
-      <div class="stack-band"><div class="shell stack-inner"><span>Built with</span><b>PostgreSQL</b><b>Debezium Embedded</b><b>Docker Compose</b></div></div>
+      <div class="stack-band"><div class="shell stack-inner"><span>Live sandbox</span><b>PostgreSQL in your browser</b><b>No sign-in or setup</b><b>Private to this tab</b></div></div>
     </section>
     <main class="shell">
+      <section id="library" aria-labelledby="library-title">
+        <h2 id="library-title">See DriftGuard in action</h2>
+        <div class="films">
+          <a href="#sandbox-video"><img src="media/sandbox-poster.jpg" alt=""><span>Live sandbox · 0:56</span>Repair a missed inventory update</a>
+          <a href="#video"><img src="media/demo-poster.jpg" alt=""><span>Product overview · 1:36</span>Trace a payment through Debezium</a>
+          <a href="#installation-video"><img src="media/inventory-poster.jpg" alt=""><span>Installation · 1:33</span>Connect an existing PostgreSQL table</a>
+        </div>
+      </section>
+      <div id="film-nav" hidden>
+        <a href="#sandbox-video">Live sandbox</a><a href="#video">Product overview</a><a href="#installation-video">Installation</a>
+      </div>
+      <section id="sandbox-video" hidden aria-labelledby="sandbox-heading">
+        <div class="intro"><div>
+          <p class="kicker">Live sandbox · 56 seconds</p>
+          <h1 id="sandbox-heading">Repair a missed inventory update</h1>
+          <p>Watch the same SKU through two deliveries. The first arrives late. The second goes missing.</p>
+        </div><a class="cta" href="sandbox.html">Launch live sandbox</a></div>
+        <video id="sandbox-film" controls playsinline preload="none" poster="media/sandbox-poster.jpg" width="1440" height="810" aria-labelledby="sandbox-heading">
+          <source src="media/sandbox.mp4" type="video/mp4">
+          <source src="media/sandbox.webm" type="video/webm">
+          <track kind="captions" src="media/sandbox-en.vtt" srclang="en" label="English">
+          <a href="media/sandbox.mp4">Download sandbox video</a>
+        </video>
+        <p class="film-links"><a href="guide.html">Use your own tables</a><a href="media/sandbox.mp4" download>Download sandbox video</a></p>
+      </section>
       <section id="video" hidden aria-labelledby="film-heading">
         <div class="intro"><div>
           <p class="kicker">Product demonstration</p>
           <h1 id="film-heading">One payment, from lag to repair</h1>
-          <p>An original screen recording of DriftGuard’s orders walkthrough, with synthesized narration and English captions.</p>
-        </div></div>
+          <p>Follow order 42 through a Debezium run, then try a missed delivery in the live sandbox.</p>
+        </div><a class="cta" href="sandbox.html">Launch live sandbox</a></div>
         <video id="film" controls playsinline preload="none" poster="media/demo-poster.jpg" width="1440" height="810" aria-labelledby="film-heading">
           <source src="media/driftguard-demo.mp4" type="video/mp4">
           <source src="media/driftguard-demo.webm" type="video/webm">
@@ -53,7 +78,6 @@
           <a href="media/driftguard-demo.mp4">Download the demonstration</a>
         </video>
         <p class="film-links"><a href="#demo">Try the interactive walkthrough</a><a href="media/driftguard-demo.mp4" download>Download video</a></p>
-        <p class="film-links"><a href="#installation-video">Watch the PostgreSQL installation on an existing table</a></p>
       </section>
       <section id="installation-video" hidden aria-labelledby="installation-heading">
         <div class="intro"><div><p class="kicker">Installation demonstration</p>
